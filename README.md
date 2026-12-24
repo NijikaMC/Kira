@@ -2,9 +2,11 @@
 
 [简体中文](./README.zh-CN.md) | English
 
-Kira helps Minecraft mod developers find dependency versions that match their loader and Minecraft version. Copy a Gradle snippet, a Maven coordinate, or just the version number into your project.
+Kira is a web toolkit for Minecraft mod developers.
 
 ## Look up dependencies
+
+Choose a loader and a Minecraft version to find matching dependencies. You can copy Gradle snippets, Maven coordinates, or individual version numbers into your project.
 
 For example, suppose you're building a Fabric mod for Minecraft `1.21.1` with Gradle's Kotlin DSL:
 
@@ -27,7 +29,9 @@ Available dependencies vary by Minecraft version. In Groovy or Kotlin mode, the 
 
 **Show only releases** filters the list of Minecraft versions. **Stable dependency versions only** filters the results. If a dependency is missing, clear the second option to check for prereleases. Kira reports repository connection errors and timeouts separately.
 
-The Sample Project Generator is still in development and can't generate projects yet.
+## Sample Project Generator
+
+The generator will create starter projects for Minecraft mods. It's still in development and isn't available yet.
 
 ## Run locally
 
