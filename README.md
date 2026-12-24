@@ -2,6 +2,9 @@
 
 [简体中文](./README.zh-CN.md) | English
 
+> [!WARNING]
+> Most of the code, documentation, and tests were written by or with AI coding assistants. They may contain errors, omissions, or unverified implementations. Review and test the project before relying on it. The author is not responsible for losses arising from its use.
+
 Kira is a web toolkit for Minecraft mod developers.
 
 ## Look up dependencies
