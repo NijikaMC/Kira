@@ -28,7 +28,7 @@ The link saves the loader, Minecraft version, and output format. It doesn't pin 
 | Fabric | Fabric Loader, Fabric API, Yarn |
 | Quilt | Quilt Loader, Quilt Mappings |
 
-Available dependencies vary by Minecraft version. In Groovy or Kotlin mode, the Parchment card lists the import methods available for your toolchain. Select **Maven coordinates** if you only need the coordinates.
+For NeoForge and Forge, choose **Import method** below the Groovy and Kotlin format selector. The loader and Parchment snippets use the same method. Available methods depend on the Minecraft version. Select **Maven coordinates** if you only need the coordinates.
 
 **Show only releases** filters the list of Minecraft versions. **Stable dependency versions only** filters the results. If a dependency is missing, clear the second option to check for prereleases. Kira reports repository connection errors and timeouts separately.
 

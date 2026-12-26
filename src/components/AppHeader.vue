@@ -86,8 +86,11 @@ function toggleTheme() {
 }
 .nav-links a { padding-inline: 1rem; text-decoration: none; }
 .theme-toggle, .language-picker :deep(.language-trigger) { inline-size: 2.75rem; padding: 0; }
-.nav-links a:not([aria-current='page']):hover, .theme-toggle:hover,
+.nav-links a:hover, .theme-toggle:hover,
 .language-picker :deep(.language-trigger:hover), .language-picker[open] :deep(.language-trigger) { background: var(--panel); }
 .language-picker :deep(.language-menu) { min-inline-size: 8rem; gap: .2rem; padding: .35rem; }
+@media (width < 40rem) {
+  .nav-links a { padding-inline: .5rem; }
+}
 .brand { font-size: 1.25rem; font-weight: 700; }
 </style>

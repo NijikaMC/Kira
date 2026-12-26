@@ -106,7 +106,8 @@ function onOpened() {
   } else if (container) {
     container.scrollTop = 0;
   }
-  searchInput.value?.focus({ preventScroll: true });
+  // On touchscreens, keep the keyboard out of the way until the user taps search.
+  if (!window.matchMedia('(pointer: coarse)').matches) searchInput.value?.focus({ preventScroll: true });
 }
 
 function onSearchKey(event: KeyboardEvent, close: () => void) {
@@ -156,11 +157,12 @@ function onManualInput(event: Event) {
 
 <template>
   <section id="version-picker" class="panel" aria-labelledby="versions-title" tabindex="-1">
+    <slot name="loader" />
     <h2 id="versions-title">{{ messages.minecraftVersion }}</h2>
     <p id="catalog-status" class="help" role="status" :hidden="!status">{{ status ? messages[status] : '' }}</p>
     <AppDropdown
       v-if="versions.length" v-model:open="open" class="version-catalog"
-      :trigger-attrs="{ id: 'minecraft-trigger', class: 'minecraft-input version-trigger', 'aria-labelledby': 'versions-title minecraft-selected' }"
+      :trigger-attrs="{ id: 'minecraft-trigger', class: 'field-trigger', 'aria-labelledby': 'versions-title minecraft-selected' }"
       :panel-attrs="{ class: 'version-menu' }" @opened="onOpened"
     >
       <template #trigger>
@@ -211,7 +213,7 @@ function onManualInput(event: Event) {
 
 <style scoped>
 h2 { font-weight: 700; font-size: 1.125rem; }
-.minecraft-input, .version-catalog :deep(.version-trigger) {
+.minecraft-input {
   width: 100%;
   min-width: 0;
   border: 1px solid var(--line);
@@ -221,9 +223,6 @@ h2 { font-weight: 700; font-size: 1.125rem; }
 }
 .manual-minecraft { margin-top: .75rem; }
 .version-catalog { margin-top: .65rem; }
-.version-catalog :deep(.version-trigger) { display: flex; align-items: center; justify-content: space-between; gap: .5rem; overflow-wrap: anywhere; }
-.version-catalog :deep(.version-trigger svg) { flex: none; }
-.version-catalog[open] :deep(.version-trigger svg) { rotate: 180deg; }
 .version-catalog :deep(.version-menu) { inset-inline-start: 0; gap: .4rem; padding: .55rem; }
 .version-list { max-height: 11rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--muted) var(--panel); }
 .version-list .dropdown-option { white-space: normal; overflow-wrap: anywhere; }
@@ -258,6 +257,25 @@ h2 { font-weight: 700; font-size: 1.125rem; }
   transform: translateY(-50%);
   color: var(--primary-fg);
   pointer-events: none;
+}
+
+@media (width < 40rem) {
+  #version-picker {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .25rem .5rem;
+    padding-block-end: .375rem;
+  }
+  #version-picker:has(details[open]) { position: relative; z-index: 2; }
+  h2 { grid-area: 1 / 2; font-size: .875rem; }
+  #catalog-status { grid-column: 1 / -1; grid-row: 3; }
+  .version-catalog, .manual-minecraft { grid-area: 2 / 2; margin: 0; }
+  .minecraft-input { min-height: 2.75rem; font-size: 1rem; }
+  .version-catalog :deep(.version-menu) { inset-inline: auto 0; width: 100cqi; }
+  .version-list { max-height: min(12rem, 34dvh); overscroll-behavior: contain; }
+  .version-checkbox { width: 100%; min-height: 2.75rem; }
+  #version-picker > .version-checkbox { grid-column: 1 / -1; margin: 0; }
 }
 
 @media (forced-colors: active) {

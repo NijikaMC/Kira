@@ -39,8 +39,8 @@ export const dependencies: Record<string, Omit<DependencyConfig, 'id' | 'name' |
 
 const config: NijikaConfig = { repositories };
 
-export function repositoryName(id: string) {
-  return repositories.find((repository) => repository.id === id)?.name ?? id;
+export function findRepository(id: string) {
+  return repositories.find((repository) => repository.id === id);
 }
 
 async function fetchVersions(group: string, artifact: string, repository: string) {

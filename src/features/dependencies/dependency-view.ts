@@ -1,5 +1,5 @@
 import { computed, shallowReactive, watch } from 'vue';
-import { formatDependencySnippet, type DependencyFormat, type DependencySnippet, type ParchmentImport } from './gradle';
+import { formatDependencySnippet, selectImport, supportsModDevVersion, type DependencyFormat, type DependencySnippet, type ImportSettings } from './gradle';
 import { dependencyQueryKey, loadDependencyVersions, matchDependencyVersions, type LoadedDependency } from './nijika';
 
 type Failure = { state: 'failed'; errors?: LoadedDependency['result']['errors'] };
@@ -9,19 +9,17 @@ type Query = Loading | Failure | {
   data: LoadedDependency;
   matchCache?: { target: string; matches: ReturnType<typeof matchDependencyVersions> };
 };
-export type CardView = { id: string } & (Loading | Failure | {
-  state: 'ready';
-  version: string;
-  snippet: DependencySnippet;
-});
-export type CopyKind = 'version' | 'code';
+type Card<T> = { id: string } & (Loading | Failure | ({ state: 'ready'; version: string } & T));
+type MatchedCard = Card<{ dependency: LoadedDependency['dependency'] }>;
+export type CardView = Card<{ snippet: DependencySnippet }>;
+export type CopyKind = 'version' | 'repository' | 'code';
 
 export function useDependencyViews(
   ids: () => readonly string[],
   target: () => string,
   stableOnly: () => boolean,
   format: () => DependencyFormat,
-  parchmentImport: () => ParchmentImport,
+  settings: Readonly<ImportSettings>,
 ) {
   const queries = shallowReactive<Partial<Record<string, Query>>>({});
   watch([ids, target], ([dependencyIds, version]) => {
@@ -41,12 +39,11 @@ export function useDependencyViews(
     }
   }, { immediate: true });
 
-  return computed(() => {
-    const views: CardView[] = [];
+  const matches = computed(() => {
+    const views: MatchedCard[] = [];
     const version = target();
     if (!version) return views;
     const stable = stableOnly();
-    const selectedFormat = format();
     const dependencyIds = ids();
     const forge = dependencyIds.includes('forge');
     for (const id of dependencyIds) {
@@ -68,19 +65,48 @@ export function useDependencyViews(
       const { matches } = query.matchCache;
       // ForgeGradle 7 rejects Parchment snapshots.
       const releasesOnly = stable || (id === 'parchment' && forge);
+      let selected: string | undefined;
       for (let i = versions.length - 1; i >= 0; i--) {
         const candidate = versions[i];
         const { compatibility } = matches[i];
         if (releasesOnly && !candidate.stable) continue;
         if (compatibility !== 'compatible' && compatibility !== 'skip') continue;
-        const importConfig = id === 'parchment' && selectedFormat !== 'coordinate' ? parchmentImport() : undefined;
-        views.push({
-          id, state: 'ready', version: candidate.version,
-          snippet: formatDependencySnippet(data.dependency, candidate.version, selectedFormat, version, dependencyIds, importConfig),
-        });
+        // Prefer a version usable by both plugins, but keep a Loom-only match under the stable filter.
+        if (!supportsModDevVersion(data.dependency.strategy, candidate.version, version)) {
+          selected ??= candidate.version;
+          continue;
+        }
+        selected = candidate.version;
         break;
       }
+      if (!selected) continue;
+      views.push({ id, state: 'ready', version: selected, dependency: data.dependency });
     }
     return views;
   });
+
+  const selector = computed(() => {
+    if (format() === 'coordinate') return;
+    let applicable = false;
+    for (const card of matches.value) {
+      if (card.state !== 'ready') continue;
+      if (!supportsModDevVersion(card.dependency.strategy, card.version, target())) return;
+      if (card.id === 'neoforge' || card.id === 'legacyneoforge' || card.id === 'forge' || card.id === 'parchment') applicable = true;
+    }
+    if (applicable) return selectImport(ids(), settings.method);
+  });
+
+  const cards = computed(() => {
+    const selectedFormat = format();
+    const method = selector.value?.selected.method ?? 'loom';
+    return matches.value.map((card): CardView => {
+      if (card.state !== 'ready') return card;
+      const { id, dependency, version } = card;
+      return {
+        id, state: 'ready', version,
+        snippet: formatDependencySnippet(dependency, version, selectedFormat, target(), ids(), method, settings.file),
+      };
+    });
+  });
+  return { cards, selector };
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import IconArrowRight from '~icons/fluent/arrow-right-20-regular';
-import avatarUrl from '../../public/favicon.svg';
+import avatarUrl from '../favicon.svg';
 import { messages } from '../locales/i18n';
 import { pagePath } from '../navigation';
 </script>

@@ -28,7 +28,7 @@ Kira 是面向 Minecraft 模组开发者的网页工具集。
 | Fabric | Fabric Loader、Fabric API、Yarn |
 | Quilt | Quilt Loader、Quilt Mappings |
 
-具体结果取决于 Minecraft 版本。选择 Groovy 或 Kotlin 时，Parchment 卡片会列出当前工具链可用的导入方式。只需要依赖坐标时，切换到「Maven 坐标」即可。
+查询 NeoForge 或 Forge 时，在 Groovy 或 Kotlin 代码格式下方选择「导入方式」，加载器和 Parchment 的代码会一起更新。可选方式取决于 Minecraft 版本。只需要依赖坐标时，切换到「Maven 坐标」即可。
 
 「仅显示正式版」筛选的是 Minecraft 版本列表。「仅稳定依赖版本」筛选的是查询结果。找不到某项依赖时，可以先取消后者，看看是否只有预发布版。仓库连接失败或请求超时会单独提示。
 

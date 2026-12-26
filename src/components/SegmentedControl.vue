@@ -1,18 +1,18 @@
 <script setup lang="ts">
-defineProps<{ label: string; wrap?: boolean }>();
+defineProps<{ label: string }>();
 </script>
 
 <template>
   <fieldset class="segmented-control">
     <legend>{{ label }}</legend>
-    <div class="segmented-options" :class="{ 'segmented-options--wrap': wrap }">
+    <div class="segmented-options">
       <slot />
     </div>
   </fieldset>
 </template>
 
 <style scoped>
-.segmented-control { margin-top: .85rem; }
+.segmented-control { container-type: inline-size; margin-top: .85rem; }
 .segmented-control legend { margin-bottom: .25rem; font-size: .875rem; }
 .segmented-options {
   --segment-inset: .25rem;
@@ -39,11 +39,17 @@ defineProps<{ label: string; wrap?: boolean }>();
   overflow-wrap: anywhere;
 }
 .segmented-options :slotted(label) span:hover { color: var(--fg); }
-.segmented-options :slotted(label) input:checked + span { background: var(--segment-selected); color: var(--fg); font-weight: 600; }
+.segmented-options :slotted(label) input:checked + span {
+  background: var(--segment-selected);
+  color: var(--fg);
+  font-weight: 600;
+}
 .segmented-options :slotted(label) input:focus-visible + span { outline: 2px solid var(--focus); }
 
-@media (width < 55rem) {
-  .segmented-options--wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
-  .segmented-options--wrap > :slotted(label:last-child:nth-child(odd)) { grid-column: 1 / -1; }
+@media (width < 40rem) {
+  .segmented-options :slotted(label) span { min-height: 2.75rem; }
+}
+@container (width < 18rem) {
+  .segmented-options :slotted(label) span { font-size: .8125rem; padding-inline: .125rem; }
 }
 </style>
